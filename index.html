@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Business Currency Converter</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            width: 100%;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .subtitle {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .converter-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            margin-bottom: 20px;
+        }
+
+        .rate-toggle {
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .toggle-label {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .toggle-label input[type="checkbox"] {
+            display: none;
+        }
+
+        .toggle-slider {
+            position: relative;
+            width: 50px;
+            height: 26px;
+            background-color: #ccc;
+            border-radius: 26px;
+            transition: background-color 0.3s;
+            margin-right: 12px;
+        }
+
+        .toggle-slider::before {
+            content: "";
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background-color: white;
+            top: 3px;
+            left: 3px;
+            transition: transform 0.3s;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .toggle-label input[type="checkbox"]:checked + .toggle-slider {
+            background-color: #667eea;
+        }
+
+        .toggle-label input[type="checkbox"]:checked + .toggle-slider::before {
+            transform: translateX(24px);
+        }
+
+        .toggle-text {
+            font-weight: 500;
+            color: #333;
+        }
+
+        .converter-form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-group label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+            font-size: 0.9em;
+        }
+
+        .input-group input {
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1.1em;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .currency-group {
+            display: flex;
+            align-items: flex-end;
+            gap: 15px;
+        }
+
+        .currency-select {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .currency-select label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+            font-size: 0.9em;
+        }
+
+        .currency-select select {
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+            background-color: white;
+            cursor: pointer;
+            transition: border-color 0.3s;
+        }
+
+        .currency-select select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .swap-btn {
+            background: #667eea;
+            border: none;
+            border-radius: 10px;
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.2s;
+            color: white;
+            margin-bottom: 8px;
+        }
+
+        .swap-btn:hover {
+            background: #5568d3;
+            transform: rotate(180deg);
+        }
+
+        .swap-btn:active {
+            transform: rotate(180deg) scale(0.95);
+        }
+
+        .convert-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+        }
+
+        .convert-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .convert-btn:active {
+            transform: translateY(0);
+        }
+
+        .result-section {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid #e0e0e0;
+        }
+
+        .result-display {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: #f5f5f5;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+
+        .result-label {
+            font-weight: 600;
+            color: #666;
+        }
+
+        .result-value {
+            font-size: 1.5em;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .rate-info {
+            font-size: 0.85em;
+            color: #888;
+            text-align: center;
+            font-style: italic;
+        }
+
+        .info-section {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            margin-bottom: 20px;
+        }
+
+        .info-section h2 {
+            margin-bottom: 15px;
+            color: #333;
+            font-size: 1.3em;
+        }
+
+        .rates-table {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .rate-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            border: 2px solid #e0e0e0;
+            transition: border-color 0.3s;
+        }
+
+        .rate-card:hover {
+            border-color: #667eea;
+        }
+
+        .rate-card .currency-pair {
+            font-weight: 700;
+            color: #667eea;
+            font-size: 1.1em;
+            margin-bottom: 5px;
+        }
+
+        .rate-card .rate-value {
+            color: #333;
+            font-size: 0.95em;
+        }
+
+        footer {
+            text-align: center;
+            color: white;
+            opacity: 0.9;
+            font-size: 0.9em;
+        }
+
+        footer p {
+            margin: 5px 0;
+        }
+
+        .loading {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        .error-message {
+            background: #fee;
+            color: #c33;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Business Currency Converter</h1>
+            <p class="subtitle">Convert between EUR, USD, and GBP</p>
+        </header>
+
+        <div class="converter-card">
+            <div class="rate-toggle">
+                <label class="toggle-label">
+                    <input type="checkbox" id="liveRatesToggle">
+                    <span class="toggle-slider"></span>
+                    <span class="toggle-text">Use Live Rates (API)</span>
+                </label>
+            </div>
+
+            <div class="converter-form">
+                <div class="input-group">
+                    <label for="amount">Amount</label>
+                    <input type="number" id="amount" placeholder="Enter amount" min="0" step="0.01">
+                </div>
+
+                <div class="currency-group">
+                    <div class="currency-select">
+                        <label for="fromCurrency">From</label>
+                        <select id="fromCurrency">
+                            <option value="EUR">EUR - Euro</option>
+                            <option value="USD">USD - US Dollar</option>
+                            <option value="GBP">GBP - British Pound</option>
+                        </select>
+                    </div>
+
+                    <button id="swapBtn" class="swap-btn" aria-label="Swap currencies">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M7 16V4M7 4L3 8M7 4L11 8M17 8V20M17 20L21 16M17 20L13 16"/>
+                        </svg>
+                    </button>
+
+                    <div class="currency-select">
+                        <label for="toCurrency">To</label>
+                        <select id="toCurrency">
+                            <option value="USD">USD - US Dollar</option>
+                            <option value="EUR">EUR - Euro</option>
+                            <option value="GBP">GBP - British Pound</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button id="convertBtn" class="convert-btn">Convert</button>
+
+                <div class="result-section">
+                    <div class="result-display" id="result">
+                        <span class="result-label">Result:</span>
+                        <span class="result-value" id="resultValue">-</span>
+                    </div>
+                    <div class="rate-info" id="rateInfo"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-section">
+            <h2>Exchange Rates</h2>
+            <div class="rates-table" id="ratesTable"></div>
+        </div>
+
+        <footer>
+            <p>Currency rates are for informational purposes only.</p>
+            <p id="lastUpdate"></p>
+        </footer>
+    </div>
+
+    <script>
+        // Fixed exchange rates (base: EUR)
+        const FIXED_RATES = {
+            EUR: {
+                USD: 1.10,
+                GBP: 0.85,
+                EUR: 1.00
+            },
+            USD: {
+                EUR: 0.91,
+                GBP: 0.77,
+                USD: 1.00
+            },
+            GBP: {
+                EUR: 1.18,
+                USD: 1.30,
+                GBP: 1.00
+            }
+        };
+
+        // API configuration for live rates (optional)
+        const API_KEY = 'cur_live_ddKOjlzGQhOHzt54ghEGa0GBxWe8nyL3guH7Doqc';
+        const API_URL = 'https://api.currencyapi.com/v3/latest';
+
+        let currentRates = { ...FIXED_RATES };
+        let isLiveRatesEnabled = false;
+
+        // DOM elements
+        const amountInput = document.getElementById('amount');
+        const fromCurrencySelect = document.getElementById('fromCurrency');
+        const toCurrencySelect = document.getElementById('toCurrency');
+        const convertBtn = document.getElementById('convertBtn');
+        const swapBtn = document.getElementById('swapBtn');
+        const resultValue = document.getElementById('resultValue');
+        const rateInfo = document.getElementById('rateInfo');
+        const ratesTable = document.getElementById('ratesTable');
+        const liveRatesToggle = document.getElementById('liveRatesToggle');
+        const lastUpdate = document.getElementById('lastUpdate');
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            updateRatesTable();
+            updateLastUpdateTime();
+            
+            // Event listeners
+            convertBtn.addEventListener('click', convertCurrency);
+            swapBtn.addEventListener('click', swapCurrencies);
+            liveRatesToggle.addEventListener('change', handleRateToggle);
+            amountInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    convertCurrency();
+                }
+            });
+            
+            // Auto-convert on currency change
+            fromCurrencySelect.addEventListener('change', () => {
+                if (amountInput.value) {
+                    convertCurrency();
+                }
+            });
+            
+            toCurrencySelect.addEventListener('change', () => {
+                if (amountInput.value) {
+                    convertCurrency();
+                }
+            });
+        });
+
+        // Convert currency
+        function convertCurrency() {
+            const amount = parseFloat(amountInput.value);
+            
+            if (isNaN(amount) || amount < 0) {
+                showError('Please enter a valid amount');
+                return;
+            }
+            
+            const fromCurrency = fromCurrencySelect.value;
+            const toCurrency = toCurrencySelect.value;
+            
+            if (fromCurrency === toCurrency) {
+                resultValue.textContent = amount.toFixed(2) + ' ' + toCurrency;
+                rateInfo.textContent = 'Same currency selected';
+                return;
+            }
+            
+            const rate = currentRates[fromCurrency]?.[toCurrency];
+            
+            if (!rate) {
+                showError('Exchange rate not available');
+                return;
+            }
+            
+            const convertedAmount = amount * rate;
+            resultValue.textContent = convertedAmount.toFixed(2) + ' ' + toCurrency;
+            rateInfo.textContent = `1 ${fromCurrency} = ${rate.toFixed(4)} ${toCurrency}`;
+        }
+
+        // Swap currencies
+        function swapCurrencies() {
+            const temp = fromCurrencySelect.value;
+            fromCurrencySelect.value = toCurrencySelect.value;
+            toCurrencySelect.value = temp;
+            
+            if (amountInput.value) {
+                convertCurrency();
+            }
+        }
+
+        // Handle rate toggle
+        async function handleRateToggle() {
+            isLiveRatesEnabled = liveRatesToggle.checked;
+            
+            if (isLiveRatesEnabled) {
+                await fetchLiveRates();
+            } else {
+                currentRates = { ...FIXED_RATES };
+                updateRatesTable();
+                updateLastUpdateTime();
+                if (amountInput.value) {
+                    convertCurrency();
+                }
+            }
+        }
+
+        // Fetch live rates from API
+        async function fetchLiveRates() {
+            try {
+                convertBtn.classList.add('loading');
+                convertBtn.textContent = 'Loading...';
+                
+                // Using currencyapi.com with API key
+                const response = await fetch(`${API_URL}?apikey=${API_KEY}&base_currency=EUR&currencies=USD,GBP,EUR`);
+                
+                if (!response.ok) {
+                    throw new Error('Failed to fetch live rates');
+                }
+                
+                const data = await response.json();
+                
+                // Convert API response to our format
+                // currencyapi.com returns data in format: { data: { USD: { value: 1.10 }, GBP: { value: 0.85 } } }
+                const rates = data.data || {};
+                const usdRate = rates.USD?.value || 1.10;
+                const gbpRate = rates.GBP?.value || 0.85;
+                
+                currentRates = {
+                    EUR: {
+                        EUR: 1.00,
+                        USD: usdRate,
+                        GBP: gbpRate
+                    },
+                    USD: {
+                        USD: 1.00,
+                        EUR: 1 / usdRate,
+                        GBP: gbpRate / usdRate
+                    },
+                    GBP: {
+                        GBP: 1.00,
+                        EUR: 1 / gbpRate,
+                        USD: usdRate / gbpRate
+                    }
+                };
+                
+                updateRatesTable();
+                updateLastUpdateTime();
+                
+                if (amountInput.value) {
+                    convertCurrency();
+                }
+                
+                // Remove any existing error messages
+                const errorMsg = document.querySelector('.error-message');
+                if (errorMsg) {
+                    errorMsg.remove();
+                }
+                
+            } catch (error) {
+                console.error('Error fetching live rates:', error);
+                const errorMessage = error.message || 'Unknown error';
+                showError(`Failed to fetch live rates: ${errorMessage}. Using fixed rates instead.`);
+                liveRatesToggle.checked = false;
+                isLiveRatesEnabled = false;
+                currentRates = { ...FIXED_RATES };
+                updateRatesTable();
+            } finally {
+                convertBtn.classList.remove('loading');
+                convertBtn.textContent = 'Convert';
+            }
+        }
+
+        // Update rates table
+        function updateRatesTable() {
+            ratesTable.innerHTML = '';
+            
+            const currencies = ['EUR', 'USD', 'GBP'];
+            const pairs = [
+                { from: 'EUR', to: 'USD' },
+                { from: 'EUR', to: 'GBP' },
+                { from: 'USD', to: 'EUR' },
+                { from: 'USD', to: 'GBP' },
+                { from: 'GBP', to: 'EUR' },
+                { from: 'GBP', to: 'USD' }
+            ];
+            
+            pairs.forEach(pair => {
+                const rate = currentRates[pair.from]?.[pair.to];
+                if (rate) {
+                    const rateCard = document.createElement('div');
+                    rateCard.className = 'rate-card';
+                    rateCard.innerHTML = `
+                        <div class="currency-pair">${pair.from}/${pair.to}</div>
+                        <div class="rate-value">${rate.toFixed(4)}</div>
+                    `;
+                    ratesTable.appendChild(rateCard);
+                }
+            });
+        }
+
+        // Update last update time
+        function updateLastUpdateTime() {
+            const now = new Date();
+            const timeString = now.toLocaleString();
+            const rateType = isLiveRatesEnabled ? 'Live' : 'Fixed';
+            lastUpdate.textContent = `Last updated: ${timeString} (${rateType} rates)`;
+        }
+
+        // Show error message
+        function showError(message) {
+            // Remove existing error messages
+            const existingError = document.querySelector('.error-message');
+            if (existingError) {
+                existingError.remove();
+            }
+            
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'error-message';
+            errorDiv.textContent = message;
+            
+            const resultSection = document.querySelector('.result-section');
+            resultSection.appendChild(errorDiv);
+            
+            // Auto-remove after 5 seconds
+            setTimeout(() => {
+                errorDiv.remove();
+            }, 5000);
+        }
+    </script>
+</body>
+</html>
+
